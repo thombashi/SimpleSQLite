@@ -4,6 +4,7 @@
 
 import os
 import re
+import sqlite3
 import string
 
 import pytest
@@ -240,6 +241,15 @@ class Test_Distinct:
 
 
 class Test_Value:
+    def test_mixed_quotes_round_trip(self):
+        text = """{"name": "O'Brien", "note": "it's ready"}"""
+        connection = sqlite3.connect(":memory:")
+        try:
+            row = connection.execute("SELECT " + Value(text).to_query()).fetchone()
+            assert row == (text,)
+        finally:
+            connection.close()
+
     @pytest.mark.parametrize(
         ["value", "expected"],
         [
@@ -250,7 +260,7 @@ class Test_Value:
             ["test", "'test'"],
             [Value("test"), "'test'"],
             ["te st", "'te st'"],
-            ["I'm", '"I\'m"'],
+            ["I'm", "'I''m'"],
             [None, "NULL"],
             [False, "'False'"],
             ["CURRENT_TIMESTAMP", "CURRENT_TIMESTAMP"],
