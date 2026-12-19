@@ -238,16 +238,11 @@ class Value(QueryItem):
         if typepy.Integer(value).is_type() or typepy.RealNumber(value).is_type():
             return str(value)
 
-        try:
-            if value.find("'") != -1:
-                return f'"{value}"'
-        except (TypeError, AttributeError):
-            pass
-
         if value == "CURRENT_TIMESTAMP":
             return value
 
-        return f"'{value}'"
+        escaped = str(value).replace("'", "''")
+        return f"'{escaped}'"
 
 
 class Where(QueryItem):
